@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Données Polymarket (~14 Go, régénérables avec polymarket_db/build_db.py)
+polymarket_db/data/
