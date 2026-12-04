@@ -2,24 +2,21 @@
 
 ## La question
 
-Quels paris Polymarket un trader devrait-il copier en direct parce qu'ils semblent venir d'un insider ?
+Comment détecter les insiders et répliquer leurs achats ?
 
 ## 1. La décision
 
 Le trader, à chaque nouveau pari remonté par l'API : copier le pari tout de suite, ou ne rien faire.
-Copier un pari non informé : mise perdue la plupart du temps ; rater un pari informé : gain manqué,
-car le prix monte dès que l'information devient publique.
+Copier un pari non informé : mise perdue la plupart du temps ; rater un pari informé : gain manqué, car le prix monte dès que l'information devient publique.
 
 ## 2. La cible
 
-informed = 1 si le pari est un gros pari, placé à bas prix (issue jugée improbable) sur l'issue
-qui finit gagnante, peu avant la résolution ; prédit à l'instant du pari, connu à la résolution du marché.
+informed = 1 si le pari est un gros pari, placé à bas prix (issue jugée improbable) sur l'issue qui finit gagnante, peu avant la résolution ; prédit à l'instant du pari, connu à la résolution du marché.
 Le score d'un portefeuille agrège ensuite les prédictions sur ses paris.
 
 ## 3. La métrique
 
-Précision des alertes (part des paris signalés réellement informés), pour un nombre d'alertes par jour fixé ;
-utile si elle dépasse le prix moyen payé, seuil de rentabilité pour le trader.
+Précision des alertes (part des paris signalés réellement informés), pour un nombre d'alertes par jour fixé ; utile si elle dépasse le prix moyen payé, seuil de rentabilité pour le trader.
 Suivi : log-loss sur le jeu de validation.
 
 ## 4. Les garde-fous
@@ -30,21 +27,19 @@ Projet de recherche, pas un conseil d'investissement : Polymarket est interdit e
 
 ## 5. Les données
 
-Gamma API (collectée : 431 867 events, 5 037 341 markets depuis janvier 2024) ;
-transactions par portefeuille via la Data API de Polymarket, sur une sélection de marchés résolus ;
-plan B : transactions on-chain sur Polygon. Manque : l'heure où l'information devient publique,
-approchée par la date de clôture du marché.
+Gamma API (collectée : 431 867 events intégrants 5 037 341 markets depuis janvier 2024) ;
+transactions par portefeuille via la Data API de Polymarket, sur une sélection de marchés résolus ; 
+plan B : transactions on-chain sur Polygon. Manque : l'heure où l'information devient publique, approchée par la date de clôture du marché.
 
 ## 6. Le plan
 
 Naïf : alerter sur tout pari supérieur à un montant donné à un prix inférieur à 0,2 ; régression logistique ;
 gradient boosting ; validation temporelle (entraînement sur les marchés les plus anciens).
-Jalons : 16 déc., [à compléter], final. Rôles : [à définir].
 
 ## Qui nous sommes
 
-Persona : la cellule data d'un fonds de trading, au service d'un trader ; validé par : [à compléter].
+Persona : la cellule data d'un fonds de trading, au service d'un trader ; validé par : [?].
 
-- [Membre A] : [formation, expérience].
-- [Membre B] : [formation, expérience].
-- [Membre C] : [formation, expérience].
+- [Mathieu Jacquet] : [Centrale Med, data guy].
+- [Yolan Peron] : [Centrale Med, finance guy].
+- [Priscille Koehl] : [Centrale Med, expérience].
