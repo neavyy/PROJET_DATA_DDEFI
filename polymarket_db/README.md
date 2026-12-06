@@ -64,3 +64,35 @@ import pandas as pd, sqlite3
 conn = sqlite3.connect("polymarket_db/data/polymarket.db")
 markets = pd.read_sql("SELECT * FROM markets", conn)
 ```
+
+## Transactions : `fetch_trades.py`
+
+`polymarket.db` ne contient que des agrégats par marché. `fetch_trades.py` récupère les trades individuels
+d'une sélection de marchés résolus via la Data API v2 (`GET https://data-api.polymarket.com/v2/trades`, sans clé)
+et les écrit dans une base séparée, `data/trades.db`. Nécessite `data/polymarket.db` et un VPN.
+
+Sélection par défaut : marchés clos avec issue gagnante, hors 5M/15M/1H/4H, volume ≥ 10 000 $,
+2 000 marchés tirés au hasard (seed 42). Trades ≥ 100 $, une ligne par échange (côté taker).
+Seule l'adresse `proxy_wallet` est gardée, pas les infos de profil. Reprise automatique si interrompu.
+
+```bash
+python fetch_trades.py --max-markets 20   # test
+python fetch_trades.py                    # sélection par défaut
+python fetch_trades.py --export           # -> data/csv/trades_enriched.csv
+```
+
+Options : `--tags politics`, `--min-volume`, `--min-usd`, `--since/--until`, `--max-markets 0` (tout),
+`--include-makers`, `--retry-errors`, `--reset`.
+
+| Table    | Contenu |
+|----------|---------|
+| `trades` | `proxy_wallet`, `side`, `outcome`, `size`, `price`, `usdc`, `timestamp`, `market_id` (→ `markets.id`) |
+| `queue`  | marchés sélectionnés et statut (`pending` / `done` / `error`) |
+
+Lier les deux bases :
+
+```python
+conn = sqlite3.connect("polymarket_db/data/trades.db")
+conn.execute("ATTACH DATABASE 'polymarket_db/data/polymarket.db' AS mk")
+df = pd.read_sql("SELECT t.*, m.winning_outcome, m.closed_time FROM trades t JOIN mk.markets m ON m.id = t.market_id", conn)
+```
